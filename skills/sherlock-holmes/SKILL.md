@@ -6,26 +6,30 @@ disable-model-invocation: true
 
 # Sherlock Holmes
 
-Adversaries try to break a change or a design. A finding survives only when a run proves it. Report the findings. Do not apply fixes.
+Adversaries try to break a change or a design. Only findings proven by an actual run survive. Report findings; do not apply fixes.
 
 ## Frame
 
-The scope is what the user names. Otherwise it is the branch diff from its merge base with the base branch, through the working tree. State the intent with the **mirror-me** skill, from the user's message, the commits, and the PR description. Ask the user when the intent is unclear.
+State the intent in 1–2 sentences from the user's message, commits, and PR description (ask only if unclear).
+Pre-compute the scope once: write the diff (merge-base → `HEAD` + uncommitted changes) and changed file list to `/tmp/sherlock-<slug>.diff`.
 
 ## Fan out
 
-Run Phase A steps 3 and 4 and Phase B of the **royal-rumble** skill, with four changes. Read the `interrogate reviewers` line in place of `royal-rumble runners`. Copy the scope's uncommitted changes into each worktree. Spawn each adversary as `generalPurpose`. In place of the royal-rumble task and rationale, give each adversary the scope, the intent, and this brief:
+Use the first **2** runners from `interrogate reviewers` in `~/.cursor/rules/pstack-models.mdc` (3+ only if requested; same family-fallback rules, keep ≥2).
+Run adversaries read-only against `/tmp/sherlock-<slug>.diff` and the current tree by default; only create an isolated worktree (copying uncommitted changes if dirty) when an adversary needs to write/run a repro script.
 
-> Break this change. Prove each finding with a run against the real code, such as a failing test, a repro script, or command output that shows the wrong behavior. For a design or plan, run a prototype or probe the current tree. Keep repros in your own worktree. Report each finding with a title, the exact command, the output it printed, and the output the intent requires. Leave out anything you did not run. That covers style, naming, structure, and risks that need a future change to matter. No findings is a valid result.
+Give each adversary the diff path, intent, and this brief:
+> Attack the scoped behavior first. Report only findings proven by a command you ran. Emit `no findings` if none.
+> Max 5 findings, ranked by severity. Per finding: `Title | Exact command | Failing output tail (≤15 lines) | Expected output per intent`.
+> Omit style, naming, and unverified hunches.
 
 ## Verify
 
-Verify each finding per royal-rumble Phase F by rerunning its command. Keep a finding when the output shows the failure and the failure breaks the intent. Drop the rest. Merge findings that share a root cause.
-
-Skip royal-rumble Phases C, D, and E. Adversaries find different failures, so the verdict keeps every verified finding, not one adversary's list.
+1. Group findings by root cause/location *first*, then rerun 1 representative command per unique failure.
+2. Keep a finding only if the output fails and breaks the stated intent. Drop the rest.
 
 ## Output
 
-- **Intent**: the restatement.
-- **Findings**: for each verified finding, the command, its output, how it breaks the intent, and the adversaries that found it. Say "no verified findings" when none survive.
-- **Dropped**: for each adversary, the count of dropped findings and why.
+- **Intent:** 1–2 sentences
+- **Findings:** verified findings with command + failing tail + intent violation
+- **Dropped:** 1-line summary (e.g., `Dropped: A=1 (not run), B=0`)
