@@ -12,7 +12,7 @@ Every candidate gets the same prompt, so the prompt is the contract.
 
 1. State the artifact each candidate is producing.
 2. Write the grading rubric (3–5 concrete criteria).
-3. **Model resolution:** Pick the first **2** runners from `royal-rumble runners` in `~/.cursor/rules/pstack-models.mdc` (use 3+ only when requested or when multiple design directions are needed). `auto` or `inherit-parent` means omit `model`. If a slug is rejected, fall back to the nearest valid same-family slug or drop the seat (keep ≥2).
+3. **Model resolution:** Pick **2** distinct models available in the host agent (use 3+ only when requested or when multiple design directions are needed; omit `model` to inherit the parent model if no distinct models are specified). If a model is unavailable, fall back to the nearest available model or drop the seat (keep ≥2).
 4. Isolate each candidate's output (git worktree where possible, otherwise `/tmp/royal-rumble-<slug>/candidate-<n>/`).
 
 ## Phase B: Fan out
@@ -24,7 +24,7 @@ Spawn all candidates in parallel in the background. Give each only the task, out
 
 ## Phase C: Cross-judge (conditional)
 
-Skip when `N = 2` and the rubric clearly separates candidates. Otherwise, spawn 1 readonly cross-vendor judge from `royal-rumble cross-judge pool` in `~/.cursor/rules/pstack-models.mdc` (same fallback rules). Cap judge output to a `criterion × candidate` score table, 1-sentence base pick, and ≤2 graft suggestions.
+Skip when `N = 2` and the rubric clearly separates candidates. Otherwise, spawn 1 readonly cross-vendor judge using an available model from a different vendor than the parent (or skip if unavailable). Cap judge output to a `criterion × candidate` score table, 1-sentence base pick, and ≤2 graft suggestions.
 
 ## Phase D+E: Pick & Graft (single pass)
 
