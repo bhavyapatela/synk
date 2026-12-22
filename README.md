@@ -6,7 +6,33 @@ I'm Bhavya, an AI-driven engineer who loves rage coding. I've built [Polaris](ht
 
 PRs are welcome!
 
+## Get Started
+
+1. Clone the repo:
+   ```bash
+   git clone https://github.com/bhavyapatela/synk.git
+   ```
+2. Copy (or symlink) the `skills/` folders into your agent's skills directory:
+   - **Claude Code:** `~/.claude/skills/` (global) or `.claude/skills/` (project)
+   - **Cursor:** `~/.cursor/skills/` (global) or `.cursor/skills/` (project)
+   - **Antigravity / other agents:** `~/.agents/skills/` (global) or `.agents/skills/` (project)
+
+See [docs/guide/01-setup.md](docs/guide/01-setup.md) and [docs/harness/claude-code.md](docs/harness/claude-code.md) for more details.
+
+## Usage
+
+Trigger any skill with its `/<skill-name>` command:
+- **Start with `/synk-mode`** to enable low-token autonomy, candor, and playbook routing.
+- **Not sure which skill to use?** Run `/synk-help` and describe your task.
+- **Security audit:** Run `/red-team` (or `/red-team --destructive` on a disposable local setup), then `/blue-team` (or `/blue-team --cure` to apply & verify fixes).
+
 ## Skills
+
+### Core Mode & Help
+| Skill | Command | Description |
+| :--- | :--- | :--- |
+| [synk-mode](skills/synk-mode/SKILL.md) | `/synk-mode` | Low-token, high-autonomy engineering mode with proof-first verification and playbook routing. |
+| [synk-help](skills/synk-help/SKILL.md) | `/synk-help` | Recommend the right `synk` skill, recipe, or prompting pattern for your task. |
 
 ### Planning & Architecture
 | Skill | Command | Description |
