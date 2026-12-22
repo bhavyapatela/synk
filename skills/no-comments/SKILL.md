@@ -1,24 +1,27 @@
 ---
 name: no-comments
-description: "Spawn Comment Sicko, fix accepted findings, and offer encodings for claimed constraints."
+description: "Strip redundant or workaround comments, fix root causes they hide, and encode real constraints while preserving non-obvious why comments."
 disable-model-invocation: true
 ---
 
 # No comments
 
-Spawn Comment Sicko. Act on accepted findings.
-
-Defer to Comment Sicko's fresh perspective.
+Audit comments in scope, fix root causes behind workaround comments, and encode enforceable constraints.
 
 ## Scope
 
-Use the caller's files or diff. Otherwise use the current diff against the base branch, default `main`, including the working tree.
+Use the caller's files or diff. Otherwise use `git diff main...HEAD` plus the working tree. Inspect only touched files and surrounding context.
+
+## Rubric
+
+- **Delete:** "What" narration, section banners, commented-out code, changelogs/TODOs, and workaround comments explaining *our* code (flag the underlying hack to fix).
+- **Flag to fix:** Scoped lint/type suppressions (`eslint-disable`, `@ts-expect-error`, `@ts-ignore`, etc.) hiding correctness or safety issues.
+- **Verify constraints:** For `IMPORTANT`, `do not remove`, `do not change wording`, or `talk to X`, trace the symbol or check git history (`/why`). If unverified or refuted, delete.
+- **Keep:** Only non-obvious *why* about external facts we cannot change (library/OS/wire quirks, external API contracts) or narrowly scoped directives with an explicit reason.
 
 ## Steps
 
-1. Spawn `Task` with `subagent_type: "comment-sicko"`. Pass the scope. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill. Do not restate its rules.
-2. Inspect its report and diff. Reject application-code edits, scope escapes, exception-protected deletions, misstated `MUST KILL` reasons, and flags that treat kept intentional code as guilty. Reshape flags on our-code surprises stay actionable. Do not restore those comments. A keep survives only with proof it is about something we cannot change. Audit missed scoped lint and TypeScript suppressions. Correctness or safety suppressions stay actionable `MUST KILL`s. Restore deletions only with exact exceptions and scoped proof. Before accepting thin `IMPORTANT` or `do not remove` kills or keeps, trace their symbol or run `/why` on it. If a kill is ambiguous, do not restore. If a keep is refuted or still ambiguous, delete it. Revert and rerun one rejected report with the failure named. Reject a second, report it open, and fail `/no-comments`.
-3. Fix trivial accepted flags directly by deleting a dead path, dropping a parameter, or using the real API. If any fix needs a shape, run `/architect` once for the accepted set and surrounding code. Stop at the sketch. Architect shapes. Step 4 implements.
-4. Implement the smallest root-cause fix in scope. Remove every named workaround. If the root cause is out of scope, land the smallest in-scope fix and report the rest open. The **principle-fix-root-causes** and **principle-redesign-from-first-principles** skills guide intent only. Neither authorizes widening the fence nor fixing instances outside it. Never bolt on symptom guards.
-5. Constraint comments say `do not remove`, `do not change wording`, or `talk to X before changing`. Leave keeps about things we cannot change. Offer the cheapest in-scope type, runtime, test, or CI lint. Wait for interactive approval. Unattended and eval require caller pre-approval. If approved, encode then delete. Otherwise delete, report the constraint open, and sketch out-of-scope work.
-6. Report the deletion count, restored comments, reruns, architect sketch, fixes, encoding offers, encodings, unenforced constraints, and other open work.
+1. **Audit (read-only).** List every comment and suppression in scope with its bucket (`Delete`, `Fix`, `Constraint`, or `Keep` + proof). If the diff is large and the runtime supports a read-only subagent, run this audit there for a fresh pass; otherwise run it directly. Do not edit code yet.
+2. **Fix accepted flags.** Apply trivial deletes/cleanups directly. For workaround comments or correctness suppressions needing structural change, sketch the smallest shape first (or use `/blueprint-buddy`), then implement the smallest in-scope root-cause fix and remove the workaround. Never bolt on symptom guards or widen scope; report out-of-scope causes as open.
+3. **Handle verified constraints.** Leave keeps about unchangeable external facts. For in-repo constraints, propose the cheapest enforcement (type > lint > test) and wait for approval (unattended/eval runs require pre-approval). If approved, encode then delete the comment; otherwise delete and report the constraint open.
+4. **Report:** Deleted count, kept comments (with reason), root-cause fixes, encoded constraints, and open/out-of-scope items.
