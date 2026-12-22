@@ -37,7 +37,7 @@ Create `.cursor/skills/verify-<app>/features/README.md` + top **3** core user-fa
 - `## Driving it with <harness>`
 - `## Gotchas`
 
-Mark any seeded feature not executed in Step 4 as `unverified`.
+Mark any seeded feature not executed in Step 4 as `unverified`. (See [`references/feature-map-example/`](references/feature-map-example/) only if you need a concrete example.)
 
 ## 4. Prove it before handing over
 
