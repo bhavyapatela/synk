@@ -132,6 +132,11 @@ def fill_smooth(out, x, y, size):
     return True
 
 
+def is_light(img, geo):
+    x, y, size = geo
+    return float(img[y:y + size, x:x + size].mean()) > 225
+
+
 def load_template():
     return np.asarray(Image.open(TEMPLATE).convert("L"), np.float32) / 255
 
@@ -217,7 +222,13 @@ def main():
                     if gain >= 0.15:
                         res, gain = clean_sparkle(img, *geo, limits[img.shape[:2]])
                     note = f" strength={gain:.2f}"
-                    if gain < 0.15:  # no sparkle at that spot
+                    if gain < 0.15 and is_light(img, geo):
+                        # a white overlay barely shows on a light background, so
+                        # the per-image estimate is unreliable: use the batch value
+                        lo, hi = limits[img.shape[:2]]
+                        res, gain = clean_sparkle(img, *geo, ((lo + hi) / 2,) * 2)
+                        note = f" strength={gain:.2f} (light background)"
+                    elif gain < 0.15:  # no sparkle at that spot
                         res = None
             if res is None:
                 skipped += 1
