@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Red Team
 
-Proof-first security audit. Prove every finding with an observed trace or absence (`file:line (or route/table/header) | check | observed trace or absence`). Never edit code, run destructive payloads, target non-local/production URLs, or read untracked `.env*` files into context (mask any matched secret). Drop unverified guesses; mark inapplicable checks `N/A` and unobservable/edge-managed checks `UNVERIFIED`.
+Proof-first security audit. Prove every finding with an observed trace or absence (`file:line (or route/table/header) | check | observed trace or absence`). Never edit code, target non-local/production URLs, or read untracked `.env*` files into context (mask any matched secret). Run non-destructively by default; only run destructive payloads when `--destructive` is explicitly requested. Drop unverified guesses; mark inapplicable checks `N/A` and unobservable/edge-managed checks `UNVERIFIED`.
 
 ## 1. Scope
 
@@ -26,13 +26,14 @@ Identify manifests, entry points, routes, auth/middleware layers, DB/ORM clients
 
 ## 3. Active Probing (Local Dev Server Only)
 
-Run only against an explicitly local target (`localhost`, `127.0.0.1`, `[::1]`)—never staging/prod URLs—and never send destructive payloads (`DELETE`, mass writes, DB-mutating SQL). If no local server is running, mark `N/A (no local server)`.
+Run only against an explicitly local target (`localhost`, `127.0.0.1`, `[::1]`)—never staging/prod URLs—and never send destructive payloads (`DELETE`, mass writes, DB-mutating SQL) unless `--destructive` is requested. If no local server is running, mark `N/A (no local server)`.
 
 - **Auth & IDOR:** Hit protected routes unauthenticated, with tampered/stripped JWTs (`alg:none`/bad sig), and with cross-user/sequential IDs; flag anything other than `401`/`403` (or `404` for unowned IDs).
 - **CORS & IP spoofing:** Send `Origin: https://evil.test` and `Origin: null` (check `Access-Control-Allow-Origin`/`-Credentials`, `Vary: Origin`); send `X-Forwarded-For: 127.0.0.1` and `X-Real-IP: 127.0.0.1` to test IP-allowlist or rate-limit bypasses.
 - **Rate limits:** Fire a bounded burst (10–20 rapid `curl` calls, rotating `X-Forwarded-For` if unchecked) against auth/high-cost endpoints; verify `429` enforcement.
 - **Malformed & injection payloads:** Probe schemas with wrong JSON types, extra privilege fields (`role`/`isAdmin`), `../` paths, and benign syntax probes (`'`, `"`, `{{7*7}}`, `http://169.254.169.254/`); require `400`/`422` without `500` stack traces, reflection, or outbound fetches.
 - **HTTPS & cookies:** Inspect `curl -i` headers and `Set-Cookie` on auth/session responses for missing `HttpOnly`, `SameSite`, `Secure` (on prod-configured paths), `HSTS`, or leaked `X-Powered-By`/error details.
+- **Destructive mode (`--destructive` opt-in only):** Before running mutating probes (`DELETE`, mass-assignment writes, file-write/SQLi), warn the user to back up their local DB/data or confirm they are on a disposable test setup, and wait for confirmation (if unconfirmed, skip and mark `UNVERIFIED (no backup/isolated state)`). Mutate only tagged probe artifacts (`__redteam_*` records, temp files), then delete only those artifacts afterward.
 
 ## 4. Report
 
