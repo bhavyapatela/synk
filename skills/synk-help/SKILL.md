@@ -15,6 +15,6 @@ Answer the user's question about `synk` concisely and recommend the exact skill(
 - **Understanding:** `/how` (how code works), `/why` (git/design rationale), `/forecasting` (impact/blast radius)
 - **Review & Testing:** `/sherlock-holmes` (adversarial diff review), `/red-green` (TDD bug fix), `/test-kitchen` (generate `verify-<app>`), `/test-gardener` (maintain `verify-<app>`)
 - **Security:** `/red-team` (audit + local probing, `--destructive` opt-in), `/blue-team` (remediations + hardening, `--cure` opt-in)
-- **Hygiene & Meta:** `/unslop` (remove bloat), `/no-comments` (strip noise + fix workarounds), `/antidote` (prevent repeated mistakes), `/calibrator` (mine session learnings), `/humanize` (plain language)
+- **Hygiene & Meta:** `/unslop` (remove bloat), `/no-comments` (strip noise + fix workarounds), `/antidote` (prevent repeated mistakes), `/calibrator` (mine session learnings), `/humanize` (plain language), `/unmark` (remove image watermarks)
 
 See [`references/recipes.md`](references/recipes.md) for common workflows and [`references/prompting.md`](references/prompting.md) for prompting tips.
