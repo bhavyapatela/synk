@@ -31,6 +31,12 @@ PRs are welcome!
 | [test-kitchen](test-kitchen/SKILL.md) | `/test-kitchen` | Generate a project-local `verify-<app>` skill and feature map, then prove it end-to-end. |
 | [test-gardener](test-gardener/SKILL.md) | `/test-gardener` | Periodically audit and update a project's verification skill and feature map from source and live runs. |
 
+### Security
+| Skill | Command | Description |
+| :--- | :--- | :--- |
+| [red-team](red-team/SKILL.md) | `/red-team` | Proof-first security audit with local probing and opt-in `--destructive` mode. |
+| [blue-team](blue-team/SKILL.md) | `/blue-team` | Read-only remediation and hardening blueprint with opt-in `--cure` mode. |
+
 ### Code Hygiene & Continuous Improvement
 | Skill | Command | Description |
 | :--- | :--- | :--- |
