@@ -15,7 +15,7 @@ Pre-compute the scope once: write the diff (merge-base → `HEAD` + uncommitted 
 
 ## Fan out
 
-Use the first **2** runners from `interrogate reviewers` in `~/.cursor/rules/pstack-models.mdc` (3+ only if requested; same family-fallback rules, keep ≥2).
+Use **2** distinct models available in the host agent (3+ only if requested; omit `model` to inherit the parent model if no distinct models are specified, keep ≥2).
 Run adversaries read-only against `/tmp/sherlock-<slug>.diff` and the current tree by default; only create an isolated worktree (copying uncommitted changes if dirty) when an adversary needs to write/run a repro script.
 
 Give each adversary the diff path, intent, and this brief:
