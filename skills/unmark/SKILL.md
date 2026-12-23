@@ -32,6 +32,6 @@ For an opaque logo on a flat or smooth background: add `--logo br` (or `bl`, `tr
 ## Notes
 
 - On a light or near-white background the sparkle is almost invisible, so the per-image strength is unreliable. The script then reuses the batch's typical strength (printed as `light background`) instead of skipping the image.
-- A very faint outline can remain at high zoom, mostly on heavy texture or after lossy compression.
+- A final refinement step rebuilds the smooth tone under the mark and borrows grain from a clean neighbouring patch, so no outline should remain even at 10x contrast.
 - The script checks the known Gemini positions (`LAYOUTS` in the script) and accepts another spot only on a very strong match. A new layout on a busy image is reported as skipped; add it to `LAYOUTS`.
 - Needs `opencv-python`, `numpy`, `pillow` (`pip install opencv-python numpy pillow`).

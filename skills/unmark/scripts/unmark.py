@@ -109,32 +109,48 @@ def clean_sparkle(img, x, y, size, limits=(0.0, 2.5)):
 
 
 def fill_smooth(out, x, y, size):
-    """Smooth background: rebuild the gradient under the mark from its surroundings."""
-    pad = max(12, size // 3)
-    y0, x0 = y - pad, x - pad
-    n = size + 2 * pad
-    crop = out[y0:y0 + n, x0:x0 + n].astype(np.float32)
+    """Last refinement, textured or not. Reversing the blend leaves a faint tone shift
+    and a thin outline (lossy compression, estimated strength). Rebuild the smooth
+    tone under the mark from a polynomial fit to its surroundings, and take the grain
+    from a clean patch next to it, so no trace of the shape survives."""
+    pad = 110
+    h0, w0 = out.shape[:2]
+    y0, x0 = max(y - pad, 0), max(x - pad, 0)
+    y1, x1 = min(y + size + pad, h0), min(x + size + pad, w0)
+    crop = out[y0:y1, x0:x1].astype(np.float32)
     h, w = crop.shape[:2]
-    mark = place(load_template(), pad, pad, size, (h, w)) > 0.02
+    mark = place(load_template(), x - x0, y - y0, size, (h, w)) > 0.02
     mask = cv2.dilate(mark.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
-    yy, xx = np.mgrid[0:h, 0:w] / n
+    ring = int(size * 0.35)
+    ann = cv2.dilate(mask.astype(np.uint8), np.ones((2 * ring + 1,) * 2, np.uint8)) > 0
+    ann &= ~(cv2.dilate(mask.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    xx, yy = (xx - (x - x0) - size / 2) / (size + 2 * pad), (yy - (y - y0) - size / 2) / (size + 2 * pad)
     basis = np.stack([np.ones_like(xx), xx, yy, xx * xx, xx * yy, yy * yy], axis=-1)
-    coef = np.linalg.lstsq(basis[~mask], crop[~mask], rcond=None)[0]
-    fit = basis @ coef
-    noise = crop[~mask] - fit[~mask]
-    if noise.std() > 2.0:  # textured: keep the reversed blend
+    coef = np.linalg.lstsq(basis[ann], cv2.GaussianBlur(crop, (0, 0), 6)[ann], rcond=None)[0]
+    grain = crop - cv2.GaussianBlur(crop, (0, 0), 1.5)
+    # donor grain: the neighbouring patch whose texture strength best matches the ring
+    ys, xs = np.nonzero(mask)
+    ref = grain[ann].std()
+    best = None
+    for dx, dy in [(0, 1), (0, -1), (-1, 0), (1, 0), (-1, 1), (1, 1), (-1, -1), (1, -1)]:
+        sx, sy = dx * (size + 24), dy * (size + 24)
+        if ys.min() + sy < 0 or ys.max() + sy >= h or xs.min() + sx < 0 or xs.max() + sx >= w:
+            continue
+        if mask[ys + sy, xs + sx].any():
+            continue
+        diff = abs(grain[ys + sy, xs + sx].std() - ref)
+        if best is None or diff < best[0]:
+            best = (diff, sx, sy)
+    if best is None:
         return False
-    rng = np.random.default_rng(0)
-    fit[mask] += noise[rng.integers(0, len(noise), mask.sum())]
-    soft = cv2.GaussianBlur(mask.astype(np.float32), (0, 0), 2)
-    soft = np.maximum(soft, mark.astype(np.float32))[..., None]
-    out[y0:y0 + n, x0:x0 + n] = np.clip(crop * (1 - soft) + fit * soft, 0, 255).round().astype(np.uint8)
+    _, sx, sy = best
+    donor = cv2.warpAffine(grain, np.float32([[1, 0, -sx], [0, 1, -sy]]), (w, h),
+                           flags=cv2.INTER_NEAREST, borderMode=cv2.BORDER_REFLECT)
+    new = basis @ coef + donor
+    soft = cv2.GaussianBlur(mask.astype(np.float32), (0, 0), 2)[..., None]
+    out[y0:y1, x0:x1] = np.clip(crop * (1 - soft) + new * soft, 0, 255).round().astype(np.uint8)
     return True
-
-
-def is_light(img, geo):
-    x, y, size = geo
-    return float(img[y:y + size, x:x + size].mean()) > 225
 
 
 def load_template():
