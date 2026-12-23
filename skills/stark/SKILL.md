@@ -11,6 +11,8 @@ I want a deeper version of this task, not a bigger one. Before rewriting it, do 
 3. Name the specific methods and tools they would use.
 4. Say what, other than you or me, would show the result is right.
 
-Then rewrite my prompt to ask for exactly that.
+Then rewrite my prompt to ask for exactly that, putting any guesses about scope, constraints, or defaults inside the prompt as a short `Assumptions:` list rather than stating them as settled facts.
 
-Have the rewritten prompt ask the agent to prototype any choice an experiment can settle and recommend an option based on what it observed. Leave product or preference choices that no experiment can settle for me to make.
+Have the rewritten prompt ask the agent to:
+- Verify each assumption against the raw material before editing; stop and ask me before editing if one is contradicted, unverifiable and material, or a product/preference choice no experiment can settle.
+- Prototype any choice an experiment can settle and recommend an option based on what it observed.
