@@ -6,6 +6,10 @@ disable-model-invocation: true
 
 # Blueprint Buddy
 
-Before writing code, trace every system the change touches, then sketch two different shapes for it (types, signatures, module boundaries) and pick the one where each piece of state has one owner, each task has one way to do it, and callers need to know least. Include a concise Mermaid diagram (`flowchart` or `sequenceDiagram`) showing component boundaries and data flow. Redesign instead of patching if workarounds repeat.
+Before writing code, trace every system the change touches, then sketch two different shapes for it (types, signatures, module boundaries) and pick the one where each piece of state has one owner, each task has one way to do it, and callers need to know least. Redesign instead of patching if workarounds repeat.
+
+**Output at the top of your reply (before any code):**
+1. A concise `mermaid` diagram (`flowchart` or `sequenceDiagram`) showing component boundaries and data flow.
+2. The chosen shape (types, signatures, module boundaries) and why it won.
 
 For a large or contested design, run the **royal-rumble** skill instead of sketching alone.
