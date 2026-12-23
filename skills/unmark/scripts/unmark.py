@@ -7,8 +7,10 @@ import numpy as np
 from PIL import Image
 
 EXTS = {".png", ".jpg", ".jpeg", ".webp", ".bmp"}
-# (centre distance from the right/bottom edge, size), as fractions of width
+# (centre distance from the right/bottom edge, size), as fractions of the short side
 LAYOUTS = [(0.117, 0.049), (0.167, 0.071)]
+# allowed overlay strength per layout; the large mark ships in two opacities
+STRENGTH = [(0.8, 1.1), (0.75, 1.65)]
 TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "sparkle.png"
 
 
@@ -17,39 +19,60 @@ def grad(a):
 
 
 def locate(grays, tmpl):
-    """Find the sparkle shared by same-size images (signed-gradient correlation).
-    Summing the score maps cancels out textures that differ between images."""
+    """Find sparkle candidates in same-size images (signed-gradient correlation).
+    Returns one list of (score, (x, y, size)) per image, plus one for the summed
+    score maps, which cancel out textures that differ between images."""
     h, w = grays[0].shape
+    s = min(w, h)
     ox, oy = int(w * 0.65), int(h * 0.65)
     grads = []
     for g in grays:
         gx, gy = grad(g[oy:, ox:])
         # clip so strong texture edges do not drown the faint sparkle edges
         grads.append((np.clip(gx, -400, 400), np.clip(gy, -400, 400)))
-    best, anywhere = (-1.0, None), (-1.0, None)
-    for size in range(int(w * 0.030), int(w * 0.085) + 1):
+    # best hit per image (last entry: the group) at each layout, then anywhere
+    best = [[(-1.0, None)] * (len(LAYOUTS) + 1) for _ in range(len(grays) + 1)]
+    for size in range(int(s * 0.030), int(s * 0.085) + 1):
         tx, ty = grad(cv2.resize(tmpl, (size, size), interpolation=cv2.INTER_AREA))
-        score = 0
-        for gx, gy in grads:
-            score = score + (cv2.matchTemplate(gx, tx, cv2.TM_CCORR_NORMED)
-                             + cv2.matchTemplate(gy, ty, cv2.TM_CCORR_NORMED))
-        score = score / (2 * len(grads))
-        _, val, _, loc = cv2.minMaxLoc(score)
-        if val > anywhere[0]:
-            anywhere = (val, (ox + loc[0], oy + loc[1], size))
-        for margin, frac in LAYOUTS:
-            if abs(size - frac * w) > 0.1 * frac * w:
-                continue
-            tol = max(4, int(0.008 * w))
-            ex = int(w - margin * w - size / 2) - ox
-            ey = int(h - margin * w - size / 2) - oy
-            near = score[max(ey - tol, 0):ey + tol + 1, max(ex - tol, 0):ex + tol + 1]
-            if near.size:
-                _, val, _, loc = cv2.minMaxLoc(near)
-                if val > best[0]:
-                    best = (val, (ox + max(ex - tol, 0) + loc[0], oy + max(ey - tol, 0) + loc[1], size))
-    # a position outside the known layouts is trusted only on a very clear match
-    return anywhere if anywhere[0] >= 0.6 else best
+        scores = [(cv2.matchTemplate(gx, tx, cv2.TM_CCORR_NORMED)
+                   + cv2.matchTemplate(gy, ty, cv2.TM_CCORR_NORMED)) / 2 for gx, gy in grads]
+        scores.append(sum(scores) / len(scores))
+        for score, found in zip(scores, best):
+            _, val, _, loc = cv2.minMaxLoc(score)
+            if val > found[-1][0]:
+                found[-1] = (val, (ox + loc[0], oy + loc[1], size))
+            for i, (margin, frac) in enumerate(LAYOUTS):
+                if abs(size - frac * s) > 0.1 * frac * s:
+                    continue
+                tol = max(4, int(0.008 * s))
+                ex = int(w - margin * s - size / 2) - ox
+                ey = int(h - margin * s - size / 2) - oy
+                near = score[max(ey - tol, 0):ey + tol + 1, max(ex - tol, 0):ex + tol + 1]
+                if near.size:
+                    _, val, _, loc = cv2.minMaxLoc(near)
+                    if val > found[i][0]:
+                        found[i] = (val, (ox + max(ex - tol, 0) + loc[0], oy + max(ey - tol, 0) + loc[1], size))
+    for found in best:
+        # a position outside the known layouts is trusted only on a very clear match
+        if found[-1][0] < 0.6:
+            found.pop()
+    return best[:-1], best[-1]
+
+
+def verify(img, x, y, size):
+    """Is the sparkle really there? (outline agreement up to 1, raw strength).
+    Edge directions are compared, not contrast, so a faint mark on a light
+    background counts as much as a strong one."""
+    pad = 8
+    crop = img[y - pad:y + size + pad, x - pad:x + size + pad].astype(np.float32)
+    alpha = place(load_template(), pad, pad, size, crop.shape[:2])
+    # darkest channel: a white overlay keeps the most contrast there on tinted light
+    rx, ry = grad(cv2.GaussianBlur(crop.min(axis=2), (0, 0), 1))
+    ax, ay = grad(alpha)
+    edge = np.hypot(ax, ay)
+    sel = edge > edge.max() * 0.2
+    cos = (rx * ax + ry * ay)[sel] / (edge[sel] * np.hypot(rx, ry)[sel] + 1e-3)
+    return float(np.median(cos)), solve_gain(crop, alpha)
 
 
 def place(tmpl, x, y, size, shape):
@@ -101,11 +124,19 @@ def clean_sparkle(img, x, y, size, limits=(0.0, 2.5)):
                 band = np.hypot(ax, ay) > 0.3
                 cost = np.minimum(np.hypot(rx, ry)[band], 600).mean()
                 if best is None or cost < best[0]:
-                    best = (cost, rest, gain)
+                    best = (cost, rest, gain, alpha)
+    _, _, gain, alpha = best
+    # a slight per-channel correction removes the colour tint a single strength leaves
+    gains = [np.clip(solve_gain(crop[..., c:c + 1], alpha), 0.92 * gain, 1.08 * gain) for c in range(3)]
+    al = np.clip(alpha[..., None] * np.float32(gains), 0, 0.9)
+    rest = (crop - al * 255) / (1 - al)
+    # never go darker than the darkest surroundings (blotches in shadows)
+    floor = np.percentile(crop[alpha < 0.01], 2, axis=0)
+    rest = np.maximum(rest, np.minimum(crop, floor))
     out = img.copy()
-    out[y0:y0 + n, x0:x0 + n] = np.clip(best[1], 0, 255).round().astype(np.uint8)
+    out[y0:y0 + n, x0:x0 + n] = np.clip(rest, 0, 255).round().astype(np.uint8)
     fill_smooth(out, x, y, size)
-    return out, best[2]
+    return out, gain
 
 
 def fill_smooth(out, x, y, size):
@@ -204,26 +235,23 @@ def main():
             failed += 1
             print(f"fail  {f.name}: {e}", file=sys.stderr)
 
-    anchors = {}
+    # detect per image; same-size images also share their combined candidates
+    found = {}  # file -> (geometry, layout index, raw strength)
     if not a.logo:
         groups = {}
-        for img in imgs.values():
-            gray = cv2.cvtColor(img, cv2.COLOR_RGB2GRAY).astype(np.float32)
-            groups.setdefault(gray.shape, []).append(gray)
-        for key, grays in groups.items():
-            score, geo = locate(grays, load_template())
-            if score >= a.min_score:
-                anchors[key] = geo
-                print(f"{key[1]}x{key[0]}: sparkle at x={geo[0]} y={geo[1]} size={geo[2]} score={score:.2f}")
-
-    # the overlay opacity is constant per generator: busy textures can mislead
-    # a single image, so hold each one close to the batch median
-    limits = {}
-    for key, geo in anchors.items():
-        gains = [clean_sparkle(i, *geo)[1] for i in imgs.values() if i.shape[:2] == key]
-        gains = [g for g in gains if g >= 0.15]
-        mid = float(np.median(gains)) if len(gains) >= 3 else 0.9
-        limits[key] = (mid * 0.95, mid * 1.05) if len(gains) >= 3 else (0.75, 1.1)
+        for f, img in imgs.items():
+            groups.setdefault(img.shape[:2], []).append(f)
+        for files_ in groups.values():
+            grays = [imgs[f].min(axis=2).astype(np.float32) for f in files_]
+            own, shared = locate(grays, load_template())
+            for f, mine in zip(files_, own):
+                geos = {geo for score, geo in mine + shared if geo and score >= a.min_score}
+                hits = [(*verify(imgs[f], *geo), geo) for geo in sorted(geos)]
+                hits = [hit for hit in hits if hit[0] >= 0.87 and hit[1] >= 0.35]
+                if hits:
+                    x, y, size = geo = max(hits)[2]
+                    layout = int(size > 0.06 * min(imgs[f].shape[:2]))
+                    found[f] = (geo, layout, clean_sparkle(imgs[f], *geo)[1])
 
     done = skipped = 0
     for f, img in imgs.items():
@@ -232,20 +260,17 @@ def main():
                 res, note = clean_logo(img, a.logo, *a.region, a.thresh), ""
             else:
                 res, note = None, ""
-                if img.shape[:2] in anchors:
-                    geo = anchors[img.shape[:2]]
-                    res, gain = clean_sparkle(img, *geo)
-                    if gain >= 0.15:
-                        res, gain = clean_sparkle(img, *geo, limits[img.shape[:2]])
-                    note = f" strength={gain:.2f}"
-                    if gain < 0.15 and is_light(img, geo):
-                        # a white overlay barely shows on a light background, so
-                        # the per-image estimate is unreliable: use the batch value
-                        lo, hi = limits[img.shape[:2]]
-                        res, gain = clean_sparkle(img, *geo, ((lo + hi) / 2,) * 2)
-                        note = f" strength={gain:.2f} (light background)"
-                    elif gain < 0.15:  # no sparkle at that spot
-                        res = None
+                if f in found:
+                    geo, layout, raw = found[f]
+                    # opacity is constant per generator and busy textures can mislead
+                    # one image, so follow the median of its batch peers
+                    peers = [g for _, l, g in found.values() if l == layout and abs(g - raw) <= 0.25 * raw]
+                    lo, hi = STRENGTH[layout]
+                    if len(peers) >= 3:
+                        mid = float(np.clip(np.median(peers), lo, hi))
+                        lo, hi = mid * 0.95, mid * 1.05
+                    res, gain = clean_sparkle(img, *geo, (lo, hi))
+                    note = f" x={geo[0]} y={geo[1]} size={geo[2]} strength={gain:.2f}"
             if res is None:
                 skipped += 1
                 print(f"skip  {f.name} (nothing found){note}")

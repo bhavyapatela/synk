@@ -18,7 +18,7 @@ Remove a **visible** corner watermark from a folder of images. Originals are nev
 1. Get the input folder (or file). Do not ask for coordinates; the script finds the sparkle.
 2. Run it once on the whole batch (bigger batches locate the mark more reliably):
    `python skills/unmark/scripts/unmark.py <input> <output>`
-3. Check the printed position and `strength` per image, and view one corner crop before/after. Do not hand-tune coordinates or loop on parameters.
+3. Check the printed position and `strength` per image, and view one corner crop before/after. Do not hand-tune coordinates or loop on parameters. If an image with a visible sparkle is skipped, report it; do not force it with `--logo` or looser settings, which distorts the image.
 4. Report processed, skipped and failed counts, plus any image where an outline is still visible.
 
 ## How it works
