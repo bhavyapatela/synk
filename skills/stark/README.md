@@ -11,7 +11,15 @@ Before rewriting your prompt, Claude answers four questions:
 3. What methods and tools would they use?
 4. What, besides you and Claude, would prove the result is right?
 
-Then it rewrites your prompt around those answers. The new prompt tells the agent to run small experiments for any choice an experiment can settle. Taste and product decisions stay with you.
+Then it rewrites your prompt around those answers, in one block you can copy:
+
+- Guesses go under `Assumptions`, marked as unconfirmed. The agent checks them, and stops to ask if a wrong or uncheckable one would change the result.
+- Choices only you can make go under `Questions for me`. Taste and product decisions stay with you, even ones that come up midway.
+- The agent runs small experiments for any choice an experiment can settle, without changing anything real.
+- Where the task touches data access, deletion, sending, money, secrets or production, the prompt adds a matching protection, even if you didn't mention it.
+- The prompt stays short: a trivial request gets a sentence or two.
+
+Above the block, **Check before pasting** lists the one to three protections, guesses, or questions that matter most (or says "none" if there aren't any).
 
 ## When to use it
 
@@ -24,7 +32,7 @@ Then it rewrites your prompt around those answers. The new prompt tells the agen
 /stark <your rough task>
 ```
 
-Review the rewritten prompt, then run it.
+Read the **Check before pasting** lines, fix anything wrong in the prompt, then run it.
 
 ## Example
 
