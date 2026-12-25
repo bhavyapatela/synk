@@ -73,6 +73,10 @@ Trigger any skill with its `/<skill-name>` command:
 | [humanize](skills/humanize/SKILL.md) | `/humanize` | Restate the last message in plain, jargon-free human language. |
 | [unmark](skills/unmark/SKILL.md) | `/unmark` | Remove AI sparkle/watermark from images cleanly. |
 
+## Reference
+
+- [AI Dictionary](ai-dictionary/README.md) — High-signal engineering and agentic-workflow terms that unlock better outputs from coding agents.
+
 ## License
 
 [MIT](LICENSE)
