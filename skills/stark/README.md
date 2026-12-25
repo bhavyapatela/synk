@@ -14,12 +14,12 @@ Before rewriting your prompt, Claude answers four questions:
 Then it rewrites your prompt around those answers, in one block you can copy:
 
 - Guesses go under `Assumptions`, marked as unconfirmed. The agent checks them, and stops to ask if a wrong or uncheckable one would change the result.
-- Choices only you can make go under `Questions for me`. Taste and product decisions stay with you, even ones that come up midway.
+- Taste and product decisions stay with you, even ones that come up midway.
 - The agent runs small experiments for any choice an experiment can settle, without changing anything real.
-- Where the task touches data access, deletion, sending, money, secrets or production, the prompt adds a matching protection, even if you didn't mention it.
+- A one-line guardrail or open question is added only if it prevents real harm (data access, deletion, sending, money, secrets, production) or changes what gets built.
 - The prompt stays short: a trivial request gets a sentence or two.
 
-Above the block, **Check before pasting** lists the one to three protections, guesses, or questions that matter most (or says "none" if there aren't any).
+Above the block, **Check before pasting** lists the one to three guesses, guardrails, or questions that matter most (or says "none" if there aren't any).
 
 ## When to use it
 
