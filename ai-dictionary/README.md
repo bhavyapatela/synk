@@ -23,6 +23,14 @@ High-signal engineering terms that compress paragraphs of constraints into 1–2
 | **Pure function** | A deterministic function with no side effects whose output depends solely on its inputs. | "Extract the discount calculation into a pure function so we can unit-test edge cases without mocking the DB." |
 | **Dependency injection** | Passing external collaborators (DBs, clocks, HTTP clients) as parameters instead of hardcoding them inside. | "Inject the system clock and Stripe client into the billing service so tests run deterministically offline." |
 | **Strangler fig** | Incrementally replacing legacy code by routing specific paths to a new implementation behind a shared boundary. | "Use a strangler fig pattern: route only `/v2/invoices` to the new billing module while leaving legacy paths untouched." |
+| **Dry run** | Running full logic to preview every intended mutation without persisting any side effects. | "Add a `--dry-run` flag that logs the exact rows to delete without touching the database." |
+| **Expand-and-contract** | Evolving schemas or APIs in safe phases: add new, dual-write/migrate, switch reads, then drop old. | "Rename `user_name` using expand-and-contract so old and new deploys stay compatible during rollout." |
+| **Exhaustive match** | Handling every enum or union variant explicitly so adding a new case fails at compile time. | "Use an exhaustive match with a `never` check so new payment statuses can't slip through silently." |
+| **Circuit breaker** | Tripping calls to a repeatedly failing dependency for a cooldown window so requests fail fast instead of piling up. | "Wrap the third-party geocoder in a circuit breaker that opens after 5 consecutive timeouts and probes after 30s." |
+| **Optimistic locking** | Preventing lost updates by checking a row version or ETag at write time rather than holding a lock across reads. | "Use optimistic locking with a `version` column on `inventory` updates and return `409 Conflict` on mismatch." |
+| **TOCTOU** | A race where state changes between checking a condition and acting on it (time-of-check to time-of-use). | "Eliminate the TOCTOU bug here by performing the balance check and debit in one conditional update." |
+| **Test-first** | Writing a failing test that encodes the exact requirement before writing the implementation that makes it pass. | "Work test-first: add a failing unit test for expired refresh tokens, confirm it fails, then implement the check." |
+| **Shift left** | Moving verification (types, schemas, linters, tests) as early as possible in the workflow instead of checking at the end. | "Shift left on this feature: define the types, validation schema, and failing tests first, then implement until they pass." |
 
 ## Agentic Workflow Terms
 
@@ -33,3 +41,8 @@ High-signal engineering terms that compress paragraphs of constraints into 1–2
 | **Harness** | The outer runner, tools, and guardrails that wrap an LLM so it can read files, run commands, and verify work. | "Test this inside the repo's verification harness rather than judging it from code inspection alone." |
 | **Context rot** | Quality degradation that happens as a conversation fills up with stale tool outputs, dead ends, and irrelevant files. | "We're hitting context rot—summarize the current state and continue in a fresh session." |
 | **Compaction** | Condensing a long conversation into a tight summary of decisions and state so the agent keeps working cleanly. | "Compact the session now, keeping only the modified file paths and open test failures." |
+| **Grounding** | Constraining an agent to cite only file paths, symbols, and behaviors directly observed in tool output rather than memory. | "Keep your audit grounded: only cite file paths, line numbers, and functions you directly read in this repo." |
+| **Human-in-the-loop** | Requiring explicit user confirmation before executing irreversible, destructive, or high-impact actions. | "Run this migration human-in-the-loop: show the generated SQL diff and wait for approval before applying it." |
+| **Stop condition** | An explicit threshold or failure rule that tells an agent when to halt and escalate instead of looping or guessing. | "Use a strict stop condition: if the build still fails after 3 fix attempts, stop and report the exact blocker." |
+| **Progressive disclosure** | Reading compact indexes or summaries first and loading full details only when needed. | "Use progressive disclosure: scan directory names and signatures before reading full source files." |
+| **Adversarial review** | A dedicated pass aimed purely at breaking a solution to surface edge cases and false assumptions. | "Do an adversarial review of this auth patch and try to bypass every guard with malformed inputs." |
