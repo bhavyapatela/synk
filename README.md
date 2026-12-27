@@ -40,6 +40,7 @@ Trigger any skill with its `/<skill-name>` command:
 | [blueprint-buddy](skills/blueprint-buddy/SKILL.md) | `/blueprint-buddy` | Sketch types, signatures, and module boundaries before writing code. |
 | [stark](skills/stark/SKILL.md) | `/stark` | Inspired by Tony Stark. Make a task deeper, not bigger, then rewrite the prompt. |
 | [royal-rumble](skills/royal-rumble/SKILL.md) | `/royal-rumble` | Run parallel candidates against a rubric, pick the best base, graft improvements, and verify. |
+| [taskforce](skills/taskforce/SKILL.md) | `/taskforce` | Fan out parallel workers across partitioned slices or verification sweeps, then synthesize results. |
 | [mirror-me](skills/mirror-me/SKILL.md) | `/mirror-me` | Restate in your own words what the user's goals are and what problem they're trying to solve. |
 
 ### Understanding & Analysis
