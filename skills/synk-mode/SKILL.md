@@ -13,6 +13,7 @@ disable-model-invocation: true
 5. **Subagents:** Tell spawned subagents to read `worker.md` first when they need `synk` rules.
 6. **Playbooks:** Match the task to `playbooks/` (`feature.md`, `bug-fix.md`, `shipping.md`, `security-audit.md`, `investigation.md`, `refactoring.md`, `perf.md`) and route to `synk` skills as needed:
    - Design → `/stark`, `/blueprint-buddy` (or `/royal-rumble`)
+   - Parallel slices / sweeps → `/taskforce`
    - Understand → `/how`, `/why` | Impact → `/forecasting`
    - Bug fix → `/red-green` | Verify → `/test-kitchen`
    - Security → `/red-team` → `/blue-team` | Review → `/sherlock-holmes`
