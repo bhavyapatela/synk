@@ -1,6 +1,7 @@
 ---
 name: unmark
 description: "Use for /unmark or 'remove the visible watermark/logo from my images'. Bulk-removes a visible corner logo (e.g. the Gemini sparkle) from images the user owns or generated, by reversing the overlay so the texture underneath is kept. Never touches invisible provenance marks (SynthID, C2PA)."
+disable-model-invocation: true
 ---
 
 # Unmark
