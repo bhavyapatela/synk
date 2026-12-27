@@ -69,6 +69,7 @@ Trigger any skill with its `/<skill-name>` command:
 | :--- | :--- | :--- |
 | [unslop](skills/unslop/SKILL.md) | `/unslop` | Remove AI-generated bloat, dead code, and unnecessary abstractions. |
 | [no-comments](skills/no-comments/SKILL.md) | `/no-comments` | Strip redundant or noisy comments while preserving non-obvious *why* comments. |
+| [no-prose](skills/no-prose/SKILL.md) | `/no-prose` | Audit `AGENTS.md` / `CLAUDE.md` and remove prose rules enforceable by linters, types, or tests. |
 | [antidote](skills/antidote/SKILL.md) | `/antidote` | Turn repeated agent mistakes into repo-level guardrails (architecture, types, lints, tests). |
 | [calibrator](skills/calibrator/SKILL.md) | `/calibrator` | Mine a session transcript for durable learnings and route them to concrete skill edits. |
 | [humanize](skills/humanize/SKILL.md) | `/humanize` | Restate the last message in plain, jargon-free human language. |

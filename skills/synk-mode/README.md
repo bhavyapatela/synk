@@ -11,7 +11,7 @@ When on, the agent follows these rules:
 3. **Proof first:** checks results on the real thing instead of asking you to.
 4. **Few tokens:** reads small files and diffs first, keeps helpers read-only, keeps replies short.
 5. **Helpers:** tells spawned subagents to read `worker.md` first.
-6. **Playbooks:** picks the right guide in `playbooks/` (`feature`, `bug-fix`, `shipping`, `security-audit`) and the right Synk skill.
+6. **Playbooks:** picks the right guide in `playbooks/` (`feature`, `bug-fix`, `shipping`, `security-audit`, `investigation`, `refactoring`, `perf`, `eval`) and the right Synk skill.
 
 ## When to use it
 
@@ -38,6 +38,7 @@ The agent picks the bug-fix playbook, uses [`/red-green`](../red-green/README.md
 ## Skill routing it uses
 
 - Design: `/blueprint-buddy` or `/royal-rumble`
+- Parallel slices / sweeps: `/taskforce`
 - Bug fix: `/red-green`. Impact: `/forecasting`
 - Security: `/red-team` then `/blue-team`. Review: `/sherlock-holmes`
 - Cleanup: `/unslop` then `/no-comments`. Learnings: `/calibrator`
