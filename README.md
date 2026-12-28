@@ -73,6 +73,7 @@ Trigger any skill with its `/<skill-name>` command:
 | [antidote](skills/antidote/SKILL.md) | `/antidote` | Turn repeated agent mistakes into repo-level guardrails (architecture, types, lints, tests). |
 | [calibrator](skills/calibrator/SKILL.md) | `/calibrator` | Mine a session transcript for durable learnings and route them to concrete skill edits. |
 | [humanize](skills/humanize/SKILL.md) | `/humanize` | Restate the last message in plain, jargon-free human language. |
+| [sweep](skills/sweep/SKILL.md) | `/sweep` | Find disk space left by AI coding tools and delete only the items you approve. |
 | [unmark](skills/unmark/SKILL.md) | `/unmark` | Remove AI sparkle/watermark from images cleanly. |
 
 ## Reference
